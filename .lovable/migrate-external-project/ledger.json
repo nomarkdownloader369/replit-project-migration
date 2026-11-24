@@ -5,7 +5,7 @@
 {"capability":"auth identities","source":"old Cloud auth","outcome":"migrate","status":"pending","next_action":"user exports users (email, original id); load into migration_identities"},
 {"capability":"authorization","source":"user_roles + has_role, admin email trigger","outcome":"migrate","status":"implemented","next_action":"verify after admin signs in"},
 {"capability":"google + email sign-in","source":"Cloud auth","outcome":"migrate","status":"implemented","next_action":"verify sign-in"},
-{"capability":"Gemini AI (admin assistant / publisher)","source":"GEMINI_API_KEY","outcome":"preserve","status":"pending","next_action":"add GEMINI_API_KEY secret"},
+{"capability":"Gemini AI (admin assistant / publisher)","source":"GEMINI_API_KEY","outcome":"preserve","status":"implemented","next_action":"verify assistant reply as admin"},
 {"capability":"logo asset","source":"old project asset","outcome":"migrate","status":"implemented","next_action":"re-upload high-res logo (only 64px favicon was in archive)"},
 {"capability":"public endpoint /api/public/thumb-pixels","source":"server route","outcome":"preserve","status":"implemented","next_action":"none"}
 ]
