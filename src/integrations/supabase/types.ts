@@ -194,6 +194,159 @@ export type Database = {
         }
         Relationships: []
       }
+      cloudfam_folders: {
+        Row: {
+          folder_id: number
+          name: string
+          parent_id: number | null
+          synced_at: string
+          total_files: number | null
+        }
+        Insert: {
+          folder_id: number
+          name: string
+          parent_id?: number | null
+          synced_at?: string
+          total_files?: number | null
+        }
+        Update: {
+          folder_id?: number
+          name?: string
+          parent_id?: number | null
+          synced_at?: string
+          total_files?: number | null
+        }
+        Relationships: []
+      }
+      cloudfam_import_failures: {
+        Row: {
+          attempts: number
+          created_at: string
+          file_code: string
+          filename: string
+          last_error: string
+          next_retry_at: string | null
+          resolved_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          file_code: string
+          filename?: string
+          last_error?: string
+          next_retry_at?: string | null
+          resolved_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          file_code?: string
+          filename?: string
+          last_error?: string
+          next_retry_at?: string | null
+          resolved_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cloudfam_sync_runs: {
+        Row: {
+          already_imported: number
+          cycle_complete: boolean
+          error: string | null
+          failed: number
+          files_seen: number
+          finished_at: string | null
+          id: string
+          new_videos: number
+          pages_processed: number
+          rate_limited: boolean
+          retried: number
+          skipped_non_video: number
+          start_page: number
+          started_at: string
+          status: string
+          trigger: string
+        }
+        Insert: {
+          already_imported?: number
+          cycle_complete?: boolean
+          error?: string | null
+          failed?: number
+          files_seen?: number
+          finished_at?: string | null
+          id?: string
+          new_videos?: number
+          pages_processed?: number
+          rate_limited?: boolean
+          retried?: number
+          skipped_non_video?: number
+          start_page?: number
+          started_at?: string
+          status?: string
+          trigger: string
+        }
+        Update: {
+          already_imported?: number
+          cycle_complete?: boolean
+          error?: string | null
+          failed?: number
+          files_seen?: number
+          finished_at?: string | null
+          id?: string
+          new_videos?: number
+          pages_processed?: number
+          rate_limited?: boolean
+          retried?: number
+          skipped_non_video?: number
+          start_page?: number
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: []
+      }
+      cloudfam_sync_state: {
+        Row: {
+          enabled: boolean
+          id: number
+          interval_hours: number
+          last_run_at: string | null
+          last_success_at: string | null
+          lock_expires_at: string | null
+          lock_token: string | null
+          resume_page: number
+          total_files_seen: number
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: number
+          interval_hours?: number
+          last_run_at?: string | null
+          last_success_at?: string | null
+          lock_expires_at?: string | null
+          lock_token?: string | null
+          resume_page?: number
+          total_files_seen?: number
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          interval_hours?: number
+          last_run_at?: string | null
+          last_success_at?: string | null
+          lock_expires_at?: string | null
+          lock_token?: string | null
+          resume_page?: number
+          total_files_seen?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_conversations: {
         Row: {
           admin_unread: number
@@ -393,7 +546,13 @@ export type Database = {
           duration: string
           embed_url: string
           id: string
+          imported_at: string | null
           likes: number
+          provider: string | null
+          provider_file_code: string | null
+          provider_file_id: number | null
+          provider_size_bytes: number | null
+          provider_uploaded_at: string | null
           quality: string | null
           quality_source: string
           status: string
@@ -409,7 +568,13 @@ export type Database = {
           duration?: string
           embed_url: string
           id: string
+          imported_at?: string | null
           likes?: number
+          provider?: string | null
+          provider_file_code?: string | null
+          provider_file_id?: number | null
+          provider_size_bytes?: number | null
+          provider_uploaded_at?: string | null
           quality?: string | null
           quality_source?: string
           status?: string
@@ -425,7 +590,13 @@ export type Database = {
           duration?: string
           embed_url?: string
           id?: string
+          imported_at?: string | null
           likes?: number
+          provider?: string | null
+          provider_file_code?: string | null
+          provider_file_id?: number | null
+          provider_size_bytes?: number | null
+          provider_uploaded_at?: string | null
           quality?: string | null
           quality_source?: string
           status?: string
@@ -480,6 +651,8 @@ export type Database = {
         }
         Returns: string
       }
+      cloudfam_release_lock: { Args: { p_token: string }; Returns: undefined }
+      cloudfam_try_lock: { Args: { p_ttl_seconds: number }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
