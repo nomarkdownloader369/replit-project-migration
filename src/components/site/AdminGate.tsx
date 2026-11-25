@@ -51,7 +51,7 @@ export function AdminShell() {
               <Button variant="outline" className="w-full justify-start gap-2"><Menu className="h-4 w-4" /><CurrentIcon className="h-4 w-4" /><span className="truncate">{current.label}</span></Button>
             </SheetTrigger>
             <SheetContent side={lang === "ar" ? "right" : "left"} className="w-72 p-4">
-              <SheetHeader className="p-0 pb-3"><SheetTitle className="font-display text-sm font-bold uppercase tracking-widest text-muted-foreground">TABOOBOX · {lang === "ar" ? "لوحة التحكم" : "Control panel"}</SheetTitle></SheetHeader>
+              <SheetHeader className="p-0 pb-3"><SheetTitle className="font-display text-sm font-bold uppercase tracking-widest text-muted-foreground">PureXDark · {lang === "ar" ? "لوحة التحكم" : "Control panel"}</SheetTitle></SheetHeader>
               <nav aria-label="Control panel" className="grid gap-1">
                 {tabs.map(({ to, label, icon: I }) => (
                   <Button key={to} asChild variant={isActive(to) ? "default" : "ghost"} className="h-auto min-h-11 justify-start whitespace-normal text-start">
@@ -66,7 +66,7 @@ export function AdminShell() {
         <aside className="hidden md:block">
           <div className="panel sticky top-20 p-3">
             <div className="mb-3 flex items-center justify-between px-2">
-              <p className="font-display text-sm font-bold uppercase tracking-widest text-muted-foreground">TABOOBOX · {lang === "ar" ? "لوحة التحكم" : "Control panel"}</p>
+              <p className="font-display text-sm font-bold uppercase tracking-widest text-muted-foreground">PureXDark · {lang === "ar" ? "لوحة التحكم" : "Control panel"}</p>
             </div>
             <nav aria-label="Control panel" className="grid grid-cols-1 gap-1">
               {tabs.map(({ to, label, icon: I }) => (

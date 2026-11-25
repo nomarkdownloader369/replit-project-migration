@@ -8,8 +8,8 @@ import { DashboardStats } from "@/components/site/DashboardStats";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [
-    { title: "Profile — TABOOBOX" }, { name: "description", content: "Your TABOOBOX profile, favorites and settings." },
-    { property: "og:title", content: "Profile — TABOOBOX" }, { property: "og:description", content: "Your TABOOBOX profile, favorites and settings." },
+    { title: "Profile — PureXDark" }, { name: "description", content: "Your PureXDark profile, favorites and settings." },
+    { property: "og:title", content: "Profile — PureXDark" }, { property: "og:description", content: "Your PureXDark profile, favorites and settings." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Profile,

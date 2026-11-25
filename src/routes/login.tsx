@@ -21,8 +21,8 @@ export const Route = createFileRoute("/login")({
     reason: s["reason"] === "favorites" ? "favorites" : undefined,
   }),
   head: () => ({ meta: [
-    { title: "Sign in — TABOOBOX" }, { name: "description", content: "Sign in to TABOOBOX with email or Google." },
-    { property: "og:title", content: "Sign in — TABOOBOX" }, { property: "og:description", content: "Sign in to TABOOBOX with email or Google." },
+    { title: "Sign in — PureXDark" }, { name: "description", content: "Sign in to PureXDark with email or Google." },
+    { property: "og:title", content: "Sign in — PureXDark" }, { property: "og:description", content: "Sign in to PureXDark with email or Google." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Login,

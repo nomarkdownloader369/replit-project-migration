@@ -18,10 +18,10 @@ export const Route = createFileRoute("/")({
   }),
   head: () => ({
     meta: [
-      { title: "TABOOBOX — Trending & Latest Videos" },
-      { name: "description", content: "Browse trending and latest videos in the TABOOBOX archive." },
-      { property: "og:title", content: "TABOOBOX — Trending & Latest Videos" },
-      { property: "og:description", content: "Browse trending and latest videos in the TABOOBOX archive." },
+      { title: "PureXDark — Trending & Latest Videos" },
+      { name: "description", content: "Browse trending and latest videos in the PureXDark archive." },
+      { property: "og:title", content: "PureXDark — Trending & Latest Videos" },
+      { property: "og:description", content: "Browse trending and latest videos in the PureXDark archive." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

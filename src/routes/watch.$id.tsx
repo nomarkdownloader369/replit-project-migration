@@ -13,8 +13,8 @@ import { VideoCard } from "@/components/site/VideoCard";
 export const Route = createFileRoute("/watch/$id")({
   head: ({ params }) => {
     const v = SAMPLE_VIDEOS.find((x) => x.id === params.id);
-    const title = v ? `${v.title} — TABOOBOX` : "Video — TABOOBOX";
-    const desc = v?.description ?? "Watch on TABOOBOX.";
+    const title = v ? `${v.title} — PureXDark` : "Video — PureXDark";
+    const desc = v?.description ?? "Watch on PureXDark.";
     return { meta: [
       { title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc },
       { property: "og:type", content: "video.other" }, { name: "twitter:card", content: "summary_large_image" },

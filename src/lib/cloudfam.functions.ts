@@ -19,21 +19,23 @@ function object(value: unknown): Record<string, unknown> | null {
 
 async function cloudfamGet<T>(path: string): Promise<T> {
   const key = process.env["CLOUDFAM_API_KEY"];
-  if (!key) throw new Error("CloudFam API key is not configured in Replit Secrets.");
+  if (!key) throw new Error("CloudFam API key is not configured on the server. Add CLOUDFAM_API_KEY in Cloud secrets.");
   const url = new URL(path, BASE);
   let response: Response;
   try {
     response = await fetch(url, {
       method: "GET",
       headers: { "X-API-Key": key, Accept: "application/json" },
-      redirect: "error",
+      redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });
   } catch {
     throw new Error("CloudFam could not be reached. Check the connection and try again.");
   }
+  if (response.status >= 300 && response.status < 400) throw new Error("CloudFam redirected the request unexpectedly.");
   if (!response.ok) {
+    if (response.status === 429) throw new Error("CloudFam rate limit reached. Wait a minute and try again.");
     if (response.status === 401 || response.status === 403) throw new Error("CloudFam rejected the API key. Check the key and account permissions.");
     throw new Error(`CloudFam returned HTTP ${response.status}. Try again later.`);
   }
@@ -98,7 +100,7 @@ export const queueCloudfamFile = createServerFn({ method: "POST" })
     const embedUrl = `https://cloudfam.io/embed/${data.fileCode}`;
     const videoId = `cf-${data.fileCode}`;
     const { data: existing, error: lookupError } = await context.supabase.from("videos").select("id").eq("id", videoId).maybeSingle();
-    if (lookupError) throw new Error("Could not check the TABOOBOX review queue.");
+    if (lookupError) throw new Error("Could not check the PureXDark review queue.");
     const { data: duplicateEmbed, error: duplicateError } = await context.supabase.from("videos").select("id").eq("embed_url", embedUrl).maybeSingle();
     if (duplicateError) throw new Error("Could not check for a duplicate video.");
     if (existing || duplicateEmbed) return { queued: false, alreadyQueued: true, id: existing?.id ?? duplicateEmbed?.id };
@@ -116,7 +118,7 @@ export const queueCloudfamFile = createServerFn({ method: "POST" })
     }).select("id,title,status").single();
     if (error || !saved) {
       if (error?.code === "23505") return { queued: false, alreadyQueued: true, id: videoId };
-      throw new Error("The CloudFam file could not be added to the TABOOBOX review queue.");
+      throw new Error("The CloudFam file could not be added to the PureXDark review queue.");
     }
     await recordActivity(context.userId, "cloudfam_file_queued");
     return { queued: true, alreadyQueued: false, id: saved.id, title: saved.title, status: saved.status };

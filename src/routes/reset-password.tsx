@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({ meta: [
-    { title: "Set Password — TABOOBOX" }, { name: "description", content: "Verify your email and set your TABOOBOX password." },
-    { property: "og:title", content: "Set Password — TABOOBOX" }, { property: "og:description", content: "Verify your email and set your TABOOBOX password." },
+    { title: "Set Password — PureXDark" }, { name: "description", content: "Verify your email and set your PureXDark password." },
+    { property: "og:title", content: "Set Password — PureXDark" }, { property: "og:description", content: "Verify your email and set your PureXDark password." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: SetPassword,
 });

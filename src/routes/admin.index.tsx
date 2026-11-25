@@ -7,7 +7,7 @@ import { Sparkles, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Thumb } from "@/components/site/Thumb";
 
-export const Route = createFileRoute("/admin/")({ head: () => ({ meta: [{ title: "Dashboard — TABOOBOX" }, { name: "description", content: "Manage the TABOOBOX video archive and publication activity." }, { property: "og:title", content: "Dashboard — TABOOBOX" }, { property: "og:description", content: "Manage the TABOOBOX video archive and publication activity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: Dashboard });
+export const Route = createFileRoute("/admin/")({ head: () => ({ meta: [{ title: "Dashboard — PureXDark" }, { name: "description", content: "Manage the PureXDark video archive and publication activity." }, { property: "og:title", content: "Dashboard — PureXDark" }, { property: "og:description", content: "Manage the PureXDark video archive and publication activity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: Dashboard });
 
 function Dashboard() {
   const { lang, t } = useI18n(); const ar = lang === "ar";

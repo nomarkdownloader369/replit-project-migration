@@ -14,8 +14,8 @@ import { updateVideoReviewStatus } from "@/lib/video-review.functions";
 
 export const Route = createFileRoute("/admin/videos")({
   head: () => ({ meta: [
-    { title: "Manage Videos — TABOOBOX" }, { name: "description", content: "Edit videos and manage publication in the TABOOBOX archive." },
-    { property: "og:title", content: "Manage Videos — TABOOBOX" }, { property: "og:description", content: "Edit videos and manage publication in the TABOOBOX archive." },
+    { title: "Manage Videos — PureXDark" }, { name: "description", content: "Edit videos and manage publication in the PureXDark archive." },
+    { property: "og:title", content: "Manage Videos — PureXDark" }, { property: "og:description", content: "Edit videos and manage publication in the PureXDark archive." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" },
   ] }), component: Manage,
 });
