@@ -35,6 +35,7 @@ export function AdminShell() {
     { to: "/admin/messages", label: lang === "ar" ? "الرسائل والطلبات" : "Messages & Requests", icon: Mail },
     { to: "/admin", label: t("dashboard"), icon: LayoutDashboard },
     { to: "/admin/videos", label: t("manage"), icon: Film },
+    { to: "/admin/cloudfam", label: "CloudFam sync", icon: Film },
     { to: "/admin/publish", label: t("publish"), icon: Sparkles },
     { to: "/admin/assistant", label: lang === "ar" ? "المساعد الذكي" : "AI Assistant", icon: MessageSquare },
   ] as const;

@@ -3,13 +3,13 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseCloudfamFilePage, type CloudfamFilePage } from "./cloudfam-contract";
 
-const requireCloudfamAdmin = createMiddleware({ type: "function" }).middleware([requireSupabaseAuth]).server(async ({ context, next }) => {
+export const requireCloudfamAdmin = createMiddleware({ type: "function" }).middleware([requireSupabaseAuth]).server(async ({ context, next }) => {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (error || data !== true) throw new Error("Administrator access required.");
   return next();
 });
 
-const BASE = "https://cloudfam.io/api/v3/";
+
 const codeSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
 const pageInput = z.object({ page: z.number().int().min(1).max(10000).default(1), query: z.string().trim().max(100).default("") });
 
@@ -18,33 +18,8 @@ function object(value: unknown): Record<string, unknown> | null {
 }
 
 async function cloudfamGet<T>(path: string): Promise<T> {
-  const key = process.env["CLOUDFAM_API_KEY"];
-  if (!key) throw new Error("CloudFam API key is not configured on the server. Add CLOUDFAM_API_KEY in Cloud secrets.");
-  const url = new URL(path, BASE);
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "GET",
-      headers: { "X-API-Key": key, Accept: "application/json" },
-      redirect: "manual",
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch {
-    throw new Error("CloudFam could not be reached. Check the connection and try again.");
-  }
-  if (response.status >= 300 && response.status < 400) throw new Error("CloudFam redirected the request unexpectedly.");
-  if (!response.ok) {
-    if (response.status === 429) throw new Error("CloudFam rate limit reached. Wait a minute and try again.");
-    if (response.status === 401 || response.status === 403) throw new Error("CloudFam rejected the API key. Check the key and account permissions.");
-    throw new Error(`CloudFam returned HTTP ${response.status}. Try again later.`);
-  }
-  if (!response.headers.get("content-type")?.toLowerCase().includes("application/json")) {
-    throw new Error("CloudFam returned an unexpected response format.");
-  }
-  let body: unknown;
-  try { body = await response.json(); } catch { throw new Error("CloudFam returned invalid JSON."); }
-  return body as T;
+  const api = await import('./cloudfam-api.server');
+  return await api.cloudfamGet(path) as T;
 }
 
 async function recordActivity(userId: string, action: string) {
@@ -107,6 +82,7 @@ export const queueCloudfamFile = createServerFn({ method: "POST" })
 
     const { data: saved, error } = await context.supabase.from("videos").insert({
       id: videoId,
+      provider: "cloudfam", provider_file_code: data.fileCode, imported_at: new Date().toISOString(),
       title,
       title_ar: "",
       description: "",

@@ -19,6 +19,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAssistantRouteImport } from './routes/admin.assistant'
+import { Route as AdminCloudfamRouteImport } from './routes/admin.cloudfam'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminPublishRouteImport } from './routes/admin.publish'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
@@ -27,6 +28,7 @@ import { Route as WatchIdRouteImport } from './routes/watch.$id'
 import { Route as AdminAssistantIndexRouteImport } from './routes/admin.assistant.index'
 import { Route as AdminAssistantThreadIdRouteImport } from './routes/admin.assistant.$threadId'
 import { Route as ApiPublicThumbPixelsRouteImport } from './routes/api/public/thumb-pixels'
+import { Route as ApiPublicJobsCloudfamSyncRouteImport } from './routes/api/public/jobs/cloudfam-sync'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -78,6 +80,11 @@ const AdminAssistantRoute = AdminAssistantRouteImport.update({
   path: '/assistant',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCloudfamRoute = AdminCloudfamRouteImport.update({
+  id: '/cloudfam',
+  path: '/cloudfam',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -118,6 +125,12 @@ const ApiPublicThumbPixelsRoute = ApiPublicThumbPixelsRouteImport.update({
   path: '/api/public/thumb-pixels',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsCloudfamSyncRoute =
+  ApiPublicJobsCloudfamSyncRouteImport.update({
+    id: '/api/public/jobs/cloudfam-sync',
+    path: '/api/public/jobs/cloudfam-sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin/assistant': typeof AdminAssistantRouteWithChildren
+  '/admin/cloudfam': typeof AdminCloudfamRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -138,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/admin/assistant/$threadId': typeof AdminAssistantThreadIdRoute
   '/api/public/thumb-pixels': typeof ApiPublicThumbPixelsRoute
   '/admin/assistant/': typeof AdminAssistantIndexRoute
+  '/api/public/jobs/cloudfam-sync': typeof ApiPublicJobsCloudfamSyncRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -147,6 +162,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin/cloudfam': typeof AdminCloudfamRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -156,6 +172,7 @@ export interface FileRoutesByTo {
   '/admin/assistant/$threadId': typeof AdminAssistantThreadIdRoute
   '/api/public/thumb-pixels': typeof ApiPublicThumbPixelsRoute
   '/admin/assistant': typeof AdminAssistantIndexRoute
+  '/api/public/jobs/cloudfam-sync': typeof ApiPublicJobsCloudfamSyncRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -168,6 +185,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin/assistant': typeof AdminAssistantRouteWithChildren
+  '/admin/cloudfam': typeof AdminCloudfamRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -177,6 +195,7 @@ export interface FileRoutesById {
   '/admin/assistant/$threadId': typeof AdminAssistantThreadIdRoute
   '/api/public/thumb-pixels': typeof ApiPublicThumbPixelsRoute
   '/admin/assistant/': typeof AdminAssistantIndexRoute
+  '/api/public/jobs/cloudfam-sync': typeof ApiPublicJobsCloudfamSyncRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -190,6 +209,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reset-password'
     | '/admin/assistant'
+    | '/admin/cloudfam'
     | '/admin/messages'
     | '/admin/publish'
     | '/admin/reports'
@@ -199,6 +219,7 @@ export interface FileRouteTypes {
     | '/admin/assistant/$threadId'
     | '/api/public/thumb-pixels'
     | '/admin/assistant/'
+    | '/api/public/jobs/cloudfam-sync'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -208,6 +229,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/profile'
     | '/reset-password'
+    | '/admin/cloudfam'
     | '/admin/messages'
     | '/admin/publish'
     | '/admin/reports'
@@ -217,6 +239,7 @@ export interface FileRouteTypes {
     | '/admin/assistant/$threadId'
     | '/api/public/thumb-pixels'
     | '/admin/assistant'
+    | '/api/public/jobs/cloudfam-sync'
   id:
     | '__root__'
     | '/'
@@ -228,6 +251,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reset-password'
     | '/admin/assistant'
+    | '/admin/cloudfam'
     | '/admin/messages'
     | '/admin/publish'
     | '/admin/reports'
@@ -237,6 +261,7 @@ export interface FileRouteTypes {
     | '/admin/assistant/$threadId'
     | '/api/public/thumb-pixels'
     | '/admin/assistant/'
+    | '/api/public/jobs/cloudfam-sync'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -250,6 +275,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   WatchIdRoute: typeof WatchIdRoute
   ApiPublicThumbPixelsRoute: typeof ApiPublicThumbPixelsRoute
+  ApiPublicJobsCloudfamSyncRoute: typeof ApiPublicJobsCloudfamSyncRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -324,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAssistantRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/cloudfam': {
+      id: '/admin/cloudfam'
+      path: '/cloudfam'
+      fullPath: '/admin/cloudfam'
+      preLoaderRoute: typeof AdminCloudfamRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/messages': {
       id: '/admin/messages'
       path: '/messages'
@@ -380,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicThumbPixelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/cloudfam-sync': {
+      id: '/api/public/jobs/cloudfam-sync'
+      path: '/api/public/jobs/cloudfam-sync'
+      fullPath: '/api/public/jobs/cloudfam-sync'
+      preLoaderRoute: typeof ApiPublicJobsCloudfamSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -399,6 +439,7 @@ const AdminAssistantRouteWithChildren = AdminAssistantRoute._addFileChildren(
 
 interface AdminRouteChildren {
   AdminAssistantRoute: typeof AdminAssistantRouteWithChildren
+  AdminCloudfamRoute: typeof AdminCloudfamRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminPublishRoute: typeof AdminPublishRoute
   AdminReportsRoute: typeof AdminReportsRoute
@@ -408,6 +449,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAssistantRoute: AdminAssistantRouteWithChildren,
+  AdminCloudfamRoute: AdminCloudfamRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminPublishRoute: AdminPublishRoute,
   AdminReportsRoute: AdminReportsRoute,
@@ -428,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   WatchIdRoute: WatchIdRoute,
   ApiPublicThumbPixelsRoute: ApiPublicThumbPixelsRoute,
+  ApiPublicJobsCloudfamSyncRoute: ApiPublicJobsCloudfamSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

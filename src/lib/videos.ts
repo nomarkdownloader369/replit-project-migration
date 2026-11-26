@@ -1,4 +1,4 @@
-export type VideoStatus = "published" | "pending";
+export type VideoStatus = "published" | "pending" | "rejected" | "archived";
 export interface Video {
   id: string;
   title: string;

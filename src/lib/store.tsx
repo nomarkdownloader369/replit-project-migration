@@ -29,7 +29,7 @@ type Row = {
 const fromRow = (r: Row): Video => ({
   id: r.id, title: r.title, titleAr: r.title_ar, description: r.description, category: r.category as CategoryId,
   thumbnail: r.thumbnail, embedUrl: r.embed_url, views: r.views, likes: r.likes, duration: r.duration,
-  status: r.status === "pending" ? "pending" : "published", createdAt: r.created_at,
+  status: r.status === "published" ? "published" : r.status === "rejected" ? "rejected" : r.status === "archived" ? "archived" : "pending", createdAt: r.created_at,
   quality: (r.quality as VideoQuality | null) ?? null, qualitySource: r.quality_source as QualitySource,
 });
 function toRow(p: Partial<Video>) {

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- CloudFam uses one server-only HTTP helper shared by manual and scheduled calls; this prevents divergent authentication and error handling.
+- Synchronization checkpoints unfinished pages in the database under an expiring atomic lock; stable provider IDs make replay safe without overwriting edited metadata.
+- Imported video statuses stay explicit throughout the store; only the individual admin review action publishes a record.
+- Request-scoped background execution uses the hosting context's waitUntil via AsyncLocalStorage, with awaited fallback locally; scheduled import batches stay bounded and durable checkpoints handle termination.

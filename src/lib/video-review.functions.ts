@@ -12,7 +12,7 @@ export const updateVideoReviewStatus = createServerFn({ method: "POST" })
   .middleware([requireVideoAdmin])
   .inputValidator((input: unknown) => z.object({
     id: z.string().trim().min(1).max(200),
-    status: z.enum(["pending", "published"]),
+    status: z.enum(["pending", "published", "rejected", "archived"]),
     confirmed: z.literal(true),
   }).parse(input))
   .handler(async ({ data, context }) => {

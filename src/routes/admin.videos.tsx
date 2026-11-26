@@ -5,7 +5,7 @@ import { Thumb } from "@/components/site/Thumb";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Pencil, Trash2, Eye, EyeOff, X, Plus, Search } from "lucide-react";
+import { Pencil, Trash2, Eye, EyeOff, X, Plus, Search, Archive, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { CATEGORIES, type Video, type CategoryId } from "@/lib/videos";
@@ -62,6 +62,8 @@ function Manage() {
             <Button variant="secondary" size="icon" aria-label={v.status === "published" ? "Unpublish" : "Publish"} title={v.status === "published" ? "Unpublish" : "Publish"} onClick={() => setToPublish(v)}>
               {v.status === "published" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
+            <Button variant="ghost" size="icon" aria-label="Reject video" title="Reject" onClick={async () => { if (!window.confirm("Reject this video?")) return; try { await setReviewStatus({ data: { id: v.id, status: "rejected", confirmed: true } }); window.dispatchEvent(new Event("taboobox-catalog-refresh")); } catch { toast.error("Could not reject video."); } }}><Ban className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Archive video" title="Archive" onClick={async () => { if (!window.confirm("Archive this video?")) return; try { await setReviewStatus({ data: { id: v.id, status: "archived", confirmed: true } }); window.dispatchEvent(new Event("taboobox-catalog-refresh")); } catch { toast.error("Could not archive video."); } }}><Archive className="h-4 w-4" /></Button>
             <Button variant="secondary" size="icon" aria-label="Edit video" title="Edit" onClick={() => setEditing(v)}><Pencil className="h-4 w-4" /></Button>
             <Button variant="ghost" size="icon" aria-label="Delete video" title="Delete" onClick={() => setToDelete(v)} className="text-primary"><Trash2 className="h-4 w-4" /></Button>
           </li>
