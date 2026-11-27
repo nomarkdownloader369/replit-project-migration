@@ -317,6 +317,8 @@ export type Database = {
           last_success_at: string | null
           lock_expires_at: string | null
           lock_token: string | null
+          next_allowed_at: string | null
+          resume_offset: number
           resume_page: number
           total_files_seen: number
           updated_at: string
@@ -329,6 +331,8 @@ export type Database = {
           last_success_at?: string | null
           lock_expires_at?: string | null
           lock_token?: string | null
+          next_allowed_at?: string | null
+          resume_offset?: number
           resume_page?: number
           total_files_seen?: number
           updated_at?: string
@@ -341,6 +345,8 @@ export type Database = {
           last_success_at?: string | null
           lock_expires_at?: string | null
           lock_token?: string | null
+          next_allowed_at?: string | null
+          resume_offset?: number
           resume_page?: number
           total_files_seen?: number
           updated_at?: string
@@ -552,6 +558,7 @@ export type Database = {
           provider_file_code: string | null
           provider_file_id: number | null
           provider_size_bytes: number | null
+          provider_stream_url: string | null
           provider_uploaded_at: string | null
           quality: string | null
           quality_source: string
@@ -574,6 +581,7 @@ export type Database = {
           provider_file_code?: string | null
           provider_file_id?: number | null
           provider_size_bytes?: number | null
+          provider_stream_url?: string | null
           provider_uploaded_at?: string | null
           quality?: string | null
           quality_source?: string
@@ -596,6 +604,7 @@ export type Database = {
           provider_file_code?: string | null
           provider_file_id?: number | null
           provider_size_bytes?: number | null
+          provider_stream_url?: string | null
           provider_uploaded_at?: string | null
           quality?: string | null
           quality_source?: string

@@ -12,13 +12,16 @@ export async function runCloudfamSync(db: SupabaseClient<Database>, trigger: 'ma
   if (!token) return { status: 'busy', imported: 0 };
   let runId: string | null = null;
   const counts = { pages_processed: 0, files_seen: 0, new_videos: 0, already_imported: 0, skipped_non_video: 0, failed: 0, retried: 0 };
+  let offset = 0;
   let page = 1, complete = false, rateLimited = false, failureMessage: string | null = null;
   const started = Date.now();
   try {
     const state = checked(await db.from('cloudfam_sync_state').select('*').eq('id', 1).single());
     if (!state) throw new Error('Missing synchronization state.');
-    if (trigger === 'scheduled' && (!state.enabled || (state.resume_page === 1 && state.last_run_at && Date.now() - Date.parse(state.last_run_at) < state.interval_hours * 3600000))) return { status: 'not_due', imported: 0 };
+    if (state.next_allowed_at && Date.parse(state.next_allowed_at) > Date.now()) return { status: 'cooldown', imported: 0 };
+    if (trigger === 'scheduled' && (!state.enabled || (state.resume_page === 1 && state.resume_offset === 0 && state.last_run_at && Date.now() - Date.parse(state.last_run_at) < state.interval_hours * 3600000))) return { status: 'not_due', imported: 0 };
     page = state.resume_page;
+    offset = state.resume_offset;
     const run = checked(await db.from('cloudfam_sync_runs').insert({ trigger, start_page: page }).select('id').single());
     if (!run) throw new Error('Missing synchronization history.');
     runId = run.id;
@@ -38,7 +41,7 @@ export async function runCloudfamSync(db: SupabaseClient<Database>, trigger: 'ma
           const stream = new URL(info.data.stream_url);
           if (stream.protocol !== 'https:' || stream.hostname !== 'cloudfam.io') throw new Error('CloudFam returned invalid playback information.');
           const thumbnail = await fetchCloudfamThumbnail(file.fileCode);
-          const saved = await db.from('videos').insert(pendingCloudfamVideo(file, thumbnail ?? ''));
+          const saved = await db.from('videos').insert({ ...pendingCloudfamVideo(file, thumbnail ?? ''), provider_stream_url: stream.href });
           if (saved.error && saved.error.code !== '23505') throw new Error('Video could not be saved.');
           if (saved.error) counts.already_imported++; else counts.new_videos++;
         }
@@ -59,28 +62,35 @@ export async function runCloudfamSync(db: SupabaseClient<Database>, trigger: 'ma
       checked(await db.from('cloudfam_sync_state').update({ total_files_seen: result.total }).eq('id', 1));
       counts.files_seen += result.files.length;
       let finishedPage = true;
-      for (const file of result.files) {
+      for (const file of result.files.slice(offset)) {
         if (Date.now() - started >= 15000) { finishedPage = false; break; }
         await importFile(file);
+        offset++;
+        checked(await db.from('cloudfam_sync_state').update({ resume_offset: offset }).eq('id', 1));
       }
       if (!finishedPage) break;
       counts.pages_processed++;
       complete = page >= result.totalPages;
       page = complete ? 1 : page + 1;
-      checked(await db.from('cloudfam_sync_state').update({ resume_page: page }).eq('id', 1));
+      offset = 0;
+      checked(await db.from('cloudfam_sync_state').update({ resume_page: page, resume_offset: 0 }).eq('id', 1));
       if (complete) break;
     }
     if (complete) {
       const folders = foldersSchema.parse(await cloudfamGet('folders'));
       if (folders.data.folders.length) checked(await db.from('cloudfam_folders').upsert(folders.data.folders.map(f => ({ folder_id: f.id, name: f.name, parent_id: f.parent_id, total_files: f.total_files, synced_at: new Date().toISOString() }))));
-      checked(await db.from('cloudfam_sync_state').update({ last_success_at: new Date().toISOString() }).eq('id', 1));
+      const unresolved = await db.from('cloudfam_import_failures').select('file_code', { count: 'exact', head: true }).is('resolved_at', null);
+      checked(unresolved);
+      if (!unresolved.count) checked(await db.from('cloudfam_sync_state').update({ last_success_at: new Date().toISOString() }).eq('id', 1));
+      else failureMessage = 'Discovery completed with unresolved import failures.';
     }
   } catch (e) {
     rateLimited = e instanceof CloudfamApiError && e.rateLimited;
+    if (rateLimited && e instanceof CloudfamApiError) checked(await db.from('cloudfam_sync_state').update({ next_allowed_at: new Date(Date.now() + e.retryAfterSeconds * 1000).toISOString() }).eq('id', 1));
     failureMessage = e instanceof CloudfamApiError ? e.message : 'Synchronization failed; the unfinished page will be replayed.';
   } finally {
-    if (runId) checked(await db.from('cloudfam_sync_runs').update({ ...counts, status: failureMessage ? 'failed' : complete ? 'success' : 'partial', cycle_complete: complete, rate_limited: rateLimited, error: failureMessage, finished_at: new Date().toISOString() }).eq('id', runId));
-    checked(await db.rpc('cloudfam_release_lock', { p_token: token }));
+    try { if (runId) checked(await db.from('cloudfam_sync_runs').update({ ...counts, status: failureMessage ? 'failed' : complete ? 'success' : 'partial', cycle_complete: complete, rate_limited: rateLimited, error: failureMessage, finished_at: new Date().toISOString() }).eq('id', runId));
+    } finally { checked(await db.rpc('cloudfam_release_lock', { p_token: token })); }
   }
   return { status: failureMessage ? 'failed' : complete ? 'success' : 'partial', imported: counts.new_videos };
 }

@@ -22,8 +22,8 @@ function SyncPanel() {
   const latest = d?.runs[0];
   const interval = hours ?? d?.state?.interval_hours ?? 6;
   const active = enabled ?? d?.state?.enabled ?? true;
-  const due = d?.state?.last_run_at ? Date.parse(d.state.last_run_at) + (d.state.resume_page > 1 ? 0 : (d.state.interval_hours * 3600000)) : Date.now();
-  const nextHour = new Date(Math.ceil(Math.max(Date.now(), due) / 3600000) * 3600000).toISOString();
+  const due = d?.state?.last_run_at ? Date.parse(d.state.last_run_at) + ((d.state.resume_page > 1 || d.state.resume_offset > 0) ? 0 : (d.state.interval_hours * 3600000)) : Date.now();
+  const nextHour = new Date(Math.ceil(Math.max(Date.now(), due, d?.state?.next_allowed_at ? Date.parse(d.state.next_allowed_at) : 0) / 3600000) * 3600000).toISOString();
   async function act(action: 'sync' | 'check' | 'save') {
     setBusy(true);
     try {
@@ -39,8 +39,8 @@ function SyncPanel() {
     {error && <p role="alert" className="text-destructive">{error.message}</p>}
     <p className="text-sm text-muted-foreground">{connection}{latest?.status === 'success' && connection === 'Not checked' ? ' · Last sync connected successfully' : ''}</p>
     <dl className="grid grid-cols-2 gap-5 border-y py-5 lg:grid-cols-4">{[
-      ['Last successful cycle', time(d?.state?.last_success_at)], ['Next scheduled check (UTC)', active ? time(nextHour) : 'Disabled'],
-      ['Provider files', d?.state?.total_files_seen ?? '—'], ['Imported videos', d?.imported ?? '—'], ['New in last run', latest?.new_videos ?? '—'], ['Pending review', d?.pending ?? '—'], ['Unresolved failures (up to 100)', d?.failures.length ?? '—'], ['Resume page', d?.state?.resume_page ?? '—'],
+      ['Last successful cycle', time(d?.state?.last_success_at)], ['Next scheduled check (UTC)', active ? new Date(nextHour).toUTCString() : 'Disabled'],
+      ['Provider files', d?.state?.total_files_seen ?? '—'], ['Imported videos', d?.imported ?? '—'], ['New in last run', latest?.new_videos ?? '—'], ['Pending review', d?.pending ?? '—'], ['Unresolved failures', d?.failureCount ?? '—'], ['Resume page', d?.state?.resume_page ?? '—'],
     ].map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-lg font-semibold">{value}</dd></div>)}</dl>
     <div className="flex flex-wrap items-end gap-4"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={active} onChange={e => setEnabled(e.target.checked)} />Scheduled imports</label><label className="text-sm">Interval (hours)<input aria-label="Synchronization interval" type="number" min={1} max={168} value={interval} onChange={e => setHours(Number(e.target.value))} className="ms-2 h-9 w-20 rounded border bg-background px-2" /></label><Button variant="secondary" disabled={busy || interval < 1 || interval > 168} onClick={() => void act('save')}><Save />Save</Button><Button asChild variant="outline"><Link to="/admin/videos">Review videos</Link></Button></div>
     <section><h3 className="mb-3 font-semibold">Synchronization history</h3><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b text-muted-foreground">{['Started','Source','Status','Pages','Files','New','Existing','Failed'].map(x => <th key={x} className="p-2">{x}</th>)}</tr></thead><tbody>{d?.runs.map(r => <tr key={r.id} className="border-b"><td className="p-2 whitespace-nowrap">{time(r.started_at)}</td><td>{r.trigger}</td><td title={r.error ?? ''}>{r.status}{r.rate_limited ? ' · rate limited' : ''}</td><td>{r.pages_processed}</td><td>{r.files_seen}</td><td>{r.new_videos}</td><td>{r.already_imported}</td><td>{r.failed}</td></tr>)}</tbody></table></div>{!d?.runs.length && <p className="py-3 text-muted-foreground">No synchronization runs yet.</p>}{latest?.error && <p className="mt-2 text-destructive">{latest.error}</p>}</section>

@@ -33,3 +33,4 @@ use the editor.
 - Synchronization checkpoints unfinished pages in the database under an expiring atomic lock; stable provider IDs make replay safe without overwriting edited metadata.
 - Imported video statuses stay explicit throughout the store; only the individual admin review action publishes a record.
 - Request-scoped background execution uses the hosting context's waitUntil via AsyncLocalStorage, with awaited fallback locally; scheduled import batches stay bounded and durable checkpoints handle termination.
+- Provider folders are catalogued without inventing file-folder associations; the documented listing contract does not supply such relationships.
