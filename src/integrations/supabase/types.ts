@@ -320,6 +320,7 @@ export type Database = {
           next_allowed_at: string | null
           resume_offset: number
           resume_page: number
+          scheduler_owner: string
           total_files_seen: number
           updated_at: string
         }
@@ -334,6 +335,7 @@ export type Database = {
           next_allowed_at?: string | null
           resume_offset?: number
           resume_page?: number
+          scheduler_owner?: string
           total_files_seen?: number
           updated_at?: string
         }
@@ -348,6 +350,7 @@ export type Database = {
           next_allowed_at?: string | null
           resume_offset?: number
           resume_page?: number
+          scheduler_owner?: string
           total_files_seen?: number
           updated_at?: string
         }
@@ -508,6 +511,92 @@ export type Database = {
         }
         Relationships: []
       }
+      video_metadata_jobs: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          fields: string[]
+          id: string
+          requested_by: string
+          result: Json | null
+          retry_at: string | null
+          started_at: string | null
+          status: string
+          tags_enabled: boolean
+          updated_at: string
+          video_id: string
+        }
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          fields?: string[]
+          id?: string
+          requested_by: string
+          result?: Json | null
+          retry_at?: string | null
+          started_at?: string | null
+          status?: string
+          tags_enabled?: boolean
+          updated_at?: string
+          video_id: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          fields?: string[]
+          id?: string
+          requested_by?: string
+          result?: Json | null
+          retry_at?: string | null
+          started_at?: string | null
+          status?: string
+          tags_enabled?: boolean
+          updated_at?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_metadata_jobs_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: true
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_metadata_state: {
+        Row: {
+          id: number
+          lock_expires_at: string | null
+          lock_token: string | null
+          next_allowed_at: string | null
+          pause_reason: string | null
+          paused: boolean
+        }
+        Insert: {
+          id: number
+          lock_expires_at?: string | null
+          lock_token?: string | null
+          next_allowed_at?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+        }
+        Update: {
+          id?: number
+          lock_expires_at?: string | null
+          lock_token?: string | null
+          next_allowed_at?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+        }
+        Relationships: []
+      }
       video_reports: {
         Row: {
           created_at: string
@@ -546,14 +635,17 @@ export type Database = {
       }
       videos: {
         Row: {
+          additional_categories: string[]
           category: string
           created_at: string
           description: string
+          description_ar: string
           duration: string
           embed_url: string
           id: string
           imported_at: string | null
           likes: number
+          metadata_origin: string
           provider: string | null
           provider_file_code: string | null
           provider_file_id: number | null
@@ -563,20 +655,24 @@ export type Database = {
           quality: string | null
           quality_source: string
           status: string
+          tags: string[]
           thumbnail: string
           title: string
           title_ar: string
           views: number
         }
         Insert: {
+          additional_categories?: string[]
           category?: string
           created_at?: string
           description?: string
+          description_ar?: string
           duration?: string
           embed_url: string
           id: string
           imported_at?: string | null
           likes?: number
+          metadata_origin?: string
           provider?: string | null
           provider_file_code?: string | null
           provider_file_id?: number | null
@@ -586,20 +682,24 @@ export type Database = {
           quality?: string | null
           quality_source?: string
           status?: string
+          tags?: string[]
           thumbnail?: string
           title: string
           title_ar?: string
           views?: number
         }
         Update: {
+          additional_categories?: string[]
           category?: string
           created_at?: string
           description?: string
+          description_ar?: string
           duration?: string
           embed_url?: string
           id?: string
           imported_at?: string | null
           likes?: number
+          metadata_origin?: string
           provider?: string | null
           provider_file_code?: string | null
           provider_file_id?: number | null
@@ -609,6 +709,7 @@ export type Database = {
           quality?: string | null
           quality_source?: string
           status?: string
+          tags?: string[]
           thumbnail?: string
           title?: string
           title_ar?: string
@@ -669,6 +770,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      metadata_release_lock: { Args: { p_token: string }; Returns: undefined }
+      metadata_try_lock: { Args: never; Returns: string }
       support_admin_read: { Args: { p_id: string }; Returns: undefined }
       support_create_contact: {
         Args: {

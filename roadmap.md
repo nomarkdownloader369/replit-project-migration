@@ -1,7 +1,8 @@
-# Phase 2
-- [x] Add backward-compatible sync storage and review statuses.
-- [x] Implement resumable server import, deduplication, retry and locks.
-- [x] Add scheduler and admin synchronization/review controls.
-- [x] Verify real empty-account manual/scheduled callbacks and simulated import tests.
-- [ ] Verify automatic production scheduler delivery — blocked until the app is published.
-- [ ] Verify real-video metadata/import — blocked by the empty CloudFam account.
+# Phase 3
+- [ ] Complete existing assistant with real authorized catalog context.
+- [ ] Add one-click neutral bilingual metadata drafts and durable bulk jobs.
+- [ ] Enforce private catalog access and site-wide noindex; test denials.
+- [ ] Prepare Cloudflare scheduler handover and source-transfer documentation.
+- [ ] Run real available-service checks and simulated workflow/recovery tests.
+- [ ] Real video workflow — requires a CloudFam video in the connected account.
+- [ ] Production runtime and scheduled delivery — requires deployment access and publishing.
