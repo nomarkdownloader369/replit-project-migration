@@ -1,0 +1,10 @@
+// Template only. Copy to wrangler.jsonc after building on the target host; add secrets with `wrangler secret put`.
+{
+  "name": "purexdark",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".output/public", "binding": "ASSETS" },
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": { "VITE_SUPABASE_URL": "https://your-project.supabase.co", "VITE_SUPABASE_PUBLISHABLE_KEY": "your_publishable_key", "SUPABASE_URL": "https://your-project.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "your_publishable_key" }
+}

@@ -34,3 +34,6 @@ use the editor.
 - Imported video statuses stay explicit throughout the store; only the individual admin review action publishes a record.
 - Request-scoped background execution uses the hosting context's waitUntil via AsyncLocalStorage, with awaited fallback locally; scheduled import batches stay bounded and durable checkpoints handle termination.
 - Provider folders are catalogued without inventing file-folder associations; the documented listing contract does not supply such relationships.
+- AI metadata jobs store drafts separately and apply selected fields only through an admin confirmation with optimistic matching; this preserves manual edits and individual approval.
+- `cloudfam_sync_state.scheduler_owner` selects exactly one dispatcher for scheduled sync and metadata processing; this prevents duplicate jobs during hosting migrations.
+- Private access relies on authenticated database policies and admin server middleware; route gates and noindex directives are only supplemental.

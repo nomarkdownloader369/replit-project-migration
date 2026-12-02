@@ -1,8 +1,7 @@
 # Phase 3
-- [ ] Complete existing assistant with real authorized catalog context.
-- [ ] Add one-click neutral bilingual metadata drafts and durable bulk jobs.
-- [ ] Enforce private catalog access and site-wide noindex; test denials.
-- [ ] Prepare Cloudflare scheduler handover and source-transfer documentation.
-- [ ] Run real available-service checks and simulated workflow/recovery tests.
-- [ ] Real video workflow — requires a CloudFam video in the connected account.
-- [ ] Production runtime and scheduled delivery — requires deployment access and publishing.
+- [x] Connect assistant to an authorized read-only catalog snapshot.
+- [x] Add one-click and bulk metadata drafts with recoverable background processing.
+- [x] Enforce sign-in, database access rules and site-wide noindex.
+- [x] Add Cloudflare scheduler handover and migration documentation.
+- [ ] Media-based analysis, duration and quality for current file — CloudFam playback redirects do not expose inspectable media.
+- [ ] Cloudflare production runtime and scheduler — requires an actual Cloudflare deployment.

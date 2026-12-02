@@ -7,7 +7,7 @@ function allowed(raw: string | null): URL | null {
     const u = new URL(raw);
     if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
     const h = u.hostname;
-    if (h === "localhost" || /^[\d.]+$/.test(h) || h.includes(":") || h.endsWith(".internal") || h.endsWith(".local")) return null;
+    if (h !== "cloudfam.io" && !h.endsWith(".cloudfam.io")) return null;
     return u;
   } catch { return null; }
 }
@@ -16,6 +16,13 @@ export const Route = createFileRoute("/api/public/thumb-pixels")({
   server: {
     handlers: {
       GET: async ({ request }) => {
+        const token = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? new URL(request.url).searchParams.get("access_token");
+        if (!token) return new Response("Authentication required", { status: 401 });
+        const { createClient } = await import("@supabase/supabase-js");
+        const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+        const auth = createClient(process.env["SUPABASE_URL"]!, key, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { data: claims } = await auth.auth.getClaims(token);
+        if (!claims?.claims.sub) return new Response("Authentication required", { status: 401 });
         const target = allowed(new URL(request.url).searchParams.get("url"));
         if (!target) return new Response("Bad url", { status: 400 });
         try {
@@ -23,7 +30,7 @@ export const Route = createFileRoute("/api/public/thumb-pixels")({
           const type = r.headers.get("content-type") ?? "";
           const len = Number(r.headers.get("content-length") ?? 0);
           if (!r.ok || !type.startsWith("image/") || len > 8_000_000) { await r.body?.cancel(); return new Response("Unavailable", { status: 502 }); }
-          return new Response(r.body, { headers: { "content-type": type, "cache-control": "public, max-age=86400" } });
+          return new Response(r.body, { headers: { "content-type": type, "cache-control": "private, max-age=3600", "x-robots-tag": "noindex, noimageindex" } });
         } catch { return new Response("Unavailable", { status: 502 }); }
       },
     },

@@ -73,7 +73,11 @@ export async function detectCollage(src: string): Promise<boolean> {
   const hit = cache.get(src);
   if (hit !== undefined) return hit;
   let r = await analyse(src, true);
-  if (r === null && /^https:\/\//.test(src)) r = await analyse(`/api/public/thumb-pixels?url=${encodeURIComponent(src)}`, false);
+  if (r === null && /^https:\/\//.test(src)) {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    if (token) r = await analyse(`/api/public/thumb-pixels?url=${encodeURIComponent(src)}&access_token=${encodeURIComponent(token)}`, false);
+  }
   cache.set(src, r ?? false);
   return r ?? false;
 }

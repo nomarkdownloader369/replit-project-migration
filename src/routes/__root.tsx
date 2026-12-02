@@ -16,6 +16,7 @@ import { StoreProvider } from "@/lib/store";
 import { Header } from "@/components/site/Header";
 import { BottomNav } from "@/components/site/BottomNav";
 import { Footer } from "@/components/site/Footer";
+import { PrivateGate } from "@/components/site/PrivateGate";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -88,6 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "robots", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
+      { name: "googlebot", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
       { title: "PureXDark — Video Archive" },
       { name: "description", content: "PureXDark video archive: trending and latest videos." },
       { property: "og:title", content: "PureXDark — Video Archive" },
@@ -137,7 +140,7 @@ function RootComponent() {
             <div className="flex min-h-screen flex-col">
               <Header />
               <main className="flex-1 pb-16 md:pb-0">
-                <Outlet />
+                <PrivateGate><Outlet /></PrivateGate>
               </main>
               <Footer />
             </div>

@@ -53,13 +53,28 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await withBackgroundContext(ctx, () => handler.fetch(request, env, ctx));
-      return await normalizeCatastrophicSsrResponse(response);
+      return withPrivacyHeaders(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
+      return withPrivacyHeaders(new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      }));
     }
   },
+  // Cloudflare Cron Trigger entry. It runs only after the database hands scheduler ownership to Cloudflare.
+  async scheduled(_controller: unknown, env: Record<string, unknown>, ctx: { waitUntil(work: Promise<unknown>): void }) {
+    for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "CLOUDFAM_API_KEY", "GEMINI_API_KEY"]) {
+      if (typeof env[key] === "string" && !process.env[key]) process.env[key] = env[key] as string;
+    }
+    ctx.waitUntil(import("./lib/scheduled-jobs.server").then((m) => m.runScheduledJobs("cloudflare")));
+  },
 };
+
+function withPrivacyHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet, noimageindex");
+  headers.set("Referrer-Policy", "no-referrer");
+  if (!headers.has("cache-control") || headers.get("content-type")?.includes("text/html")) headers.set("Cache-Control", "private, no-store");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}

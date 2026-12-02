@@ -14,14 +14,14 @@ export async function processMetadataBatch(db: SupabaseClient<Database>, analyze
     const started = Date.now();
     for (let i = 0; i < 3 && Date.now()-started < 20000; i++) {
       const state = checked(await db.from('video_metadata_state').select('*').eq('id',1).single());
-      if (state.paused || (state.next_allowed_at && Date.parse(state.next_allowed_at)>Date.now())) break;
+      if (!state || state.paused || (state.next_allowed_at && Date.parse(state.next_allowed_at)>Date.now())) break;
       const jobs = checked(await db.from('video_metadata_jobs').select('*').eq('status','queued').or(`retry_at.is.null,retry_at.lte.${new Date().toISOString()}`).order('created_at').limit(1));
       const job = jobs?.[0]; if (!job) break;
       const claimed = checked(await db.from('video_metadata_jobs').update({status:'processing', attempts:job.attempts+1, started_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',job.id).eq('status','queued').select('id'));
       if (!claimed?.length) continue;
       try {
         const video = checked(await db.from('videos').select('id,status,title,provider_file_code,provider_size_bytes').eq('id',job.video_id).single());
-        if (video.status !== 'pending') throw new Error('Only pending videos can be processed.');
+        if (!video || video.status !== 'pending') throw new Error('Only pending videos can be processed.');
         const draft = await analyze(video, job.tags_enabled);
         checked(await db.from('video_metadata_jobs').update({status:draft.safety==='blocked'?'blocked':'completed', result:draft,error:draft.safety==='blocked'?'Safety review required; draft cannot be applied.':null,completed_at:new Date().toISOString(),updated_at:new Date().toISOString(),retry_at:null}).eq('id',job.id)); completed++;
         if (draft.safety==='blocked') { checked(await db.from('video_metadata_state').update({paused:true,pause_reason:'Content safety refusal. New work requires administrator review.'}).eq('id',1)); break; }

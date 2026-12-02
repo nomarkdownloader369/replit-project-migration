@@ -18,7 +18,7 @@ export const Route = createFileRoute("/watch/$id")({
     return { meta: [
       { title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc },
       { property: "og:type", content: "video.other" }, { name: "twitter:card", content: "summary_large_image" },
-      ...(v ? [{ property: "og:image", content: v.thumbnail }, { name: "twitter:image", content: v.thumbnail }] : []),
+      { name: "robots", content: "noindex, nofollow, noarchive" },
     ] };
   },
   component: Watch,

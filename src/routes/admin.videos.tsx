@@ -11,6 +11,8 @@ import { useStore } from "@/lib/store";
 import { CATEGORIES, type Video, type CategoryId } from "@/lib/videos";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { updateVideoReviewStatus } from "@/lib/video-review.functions";
+import { GenerateMetadataAction, MetadataJobsPanel } from "@/components/site/MetadataJobsPanel";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const Route = createFileRoute("/admin/videos")({
   head: () => ({ meta: [
@@ -32,6 +34,7 @@ function Manage() {
   const [toPublish, setToPublish] = useState<Video | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
   const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
   const list = videos.filter((v) => v.title.toLowerCase().includes(q.toLowerCase()));
   async function confirmStatusChange() {
     if (!toPublish || statusBusy) return;
@@ -50,15 +53,18 @@ function Manage() {
   return (
     <div className="space-y-4">
       <div className="panel flex flex-wrap items-center justify-between gap-3 p-5"><h2 className="font-display text-2xl font-bold uppercase">{tr("Manage videos")} <span className="text-sm text-muted-foreground">{list.length}</span></h2><Button asChild variant="ai"><Link to="/admin/publish"><Plus />{tr("Add videos")}</Link></Button></div>
+      <MetadataJobsPanel selected={selected} />
       <div className="relative"><Search className="absolute start-3 top-3 h-4 w-4 text-muted-foreground" /><input aria-label="Search videos" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث عن فيديو…" : "Search videos…"} className={`${field} ps-9`} /></div>
       <ul className="panel divide-y overflow-hidden">
         {list.map((v) => (
-          <li key={v.id} className="flex items-center gap-2 p-3 sm:gap-3">
+          <li key={v.id} className="flex flex-wrap items-center gap-2 p-3 sm:gap-3">
+            {v.status === "pending" && <Checkbox aria-label={`Select ${v.title}`} checked={selected.includes(v.id)} onCheckedChange={(c) => setSelected((s) => c ? [...s, v.id].slice(0, 100) : s.filter((x) => x !== v.id))} />}
             <div className="aspect-video w-20 sm:w-24 shrink-0 overflow-hidden rounded bg-surface-2"><Thumb src={v.thumbnail} embed={v.embedUrl} alt="" /></div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{v.title}</p>
               <p className="text-xs text-muted-foreground">{v.status === "published" ? CATEGORIES.find((c) => c.id === v.category)?.[lang] : (ar ? "بانتظار مراجعة المسؤول" : "Pending administrator review")} · <span className={v.status === "published" ? "text-success" : "text-warning"}>{v.status}</span></p>
             </div>
+            {v.status === "pending" && <GenerateMetadataAction id={v.id} />}
             <Button variant="secondary" size="icon" aria-label={v.status === "published" ? "Unpublish" : "Publish"} title={v.status === "published" ? "Unpublish" : "Publish"} onClick={() => setToPublish(v)}>
               {v.status === "published" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
