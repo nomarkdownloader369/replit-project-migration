@@ -2,6 +2,7 @@ import { lovable } from "@/integrations/lovable/index";
 /** Supabase Google sign-in. Admin status comes from the server-side user_roles table. */
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { safeRedirect } from "./safe-redirect";
 
 export interface SessionUser { id: string; email: string; name: string; avatar?: string | undefined; isAdmin: boolean }
 
@@ -23,7 +24,7 @@ async function loadUser(): Promise<SessionUser | null> {
 }
 
 async function signInWithGoogle(returnTo: string): Promise<void> {
-  sessionStorage.setItem(RETURN_KEY, returnTo);
+  sessionStorage.setItem(RETURN_KEY, safeRedirect(returnTo));
   const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
   if (result.error) throw result.error;
 }
@@ -40,7 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const back = sessionStorage.getItem(RETURN_KEY);
       if (u && back) {
         sessionStorage.removeItem(RETURN_KEY);
-        if (back.startsWith("/") && !back.startsWith("//") && back !== window.location.pathname) window.location.assign(back);
+        const target = safeRedirect(back);
+        if (target !== "/" && target !== window.location.pathname) window.location.assign(target);
       }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {

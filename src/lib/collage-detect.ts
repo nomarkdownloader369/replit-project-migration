@@ -76,7 +76,14 @@ export async function detectCollage(src: string): Promise<boolean> {
   if (r === null && /^https:\/\//.test(src)) {
     const { supabase } = await import("@/integrations/supabase/client");
     const token = (await supabase.auth.getSession()).data.session?.access_token;
-    if (token) r = await analyse(`/api/public/thumb-pixels?url=${encodeURIComponent(src)}&access_token=${encodeURIComponent(token)}`, false);
+    if (token) {
+      // Token travels in a header, never in the URL, so it cannot leak into logs or history.
+      const res = await fetch(`/api/public/thumb-pixels?url=${encodeURIComponent(src)}`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+      if (res?.ok) {
+        const blobUrl = URL.createObjectURL(await res.blob());
+        try { r = await analyse(blobUrl, false); } finally { URL.revokeObjectURL(blobUrl); }
+      }
+    }
   }
   cache.set(src, r ?? false);
   return r ?? false;

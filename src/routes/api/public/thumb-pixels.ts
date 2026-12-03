@@ -1,37 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { fetchTrustedImage, parseTrustedCloudfamUrl } from "@/lib/safe-fetch";
+
+const deny = (msg: string, status: number) => new Response(msg, { status, headers: { "cache-control": "no-store", "x-robots-tag": "noindex" } });
 
 // Same-origin image relay used only so the browser can read thumbnail pixels for collage detection.
-function allowed(raw: string | null): URL | null {
-  if (!raw) return null;
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
-    const h = u.hostname;
-    if (h !== "cloudfam.io" && !h.endsWith(".cloudfam.io")) return null;
-    return u;
-  } catch { return null; }
-}
-
 export const Route = createFileRoute("/api/public/thumb-pixels")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const token = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? new URL(request.url).searchParams.get("access_token");
-        if (!token) return new Response("Authentication required", { status: 401 });
+        const header = request.headers.get("authorization");
+        const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
+        if (!token) return deny("Authentication required", 401);
         const { createClient } = await import("@supabase/supabase-js");
-        const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-        const auth = createClient(process.env["SUPABASE_URL"]!, key, { auth: { persistSession: false, autoRefreshToken: false } });
+        const auth = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, { auth: { persistSession: false, autoRefreshToken: false } });
         const { data: claims } = await auth.auth.getClaims(token);
-        if (!claims?.claims.sub) return new Response("Authentication required", { status: 401 });
-        const target = allowed(new URL(request.url).searchParams.get("url"));
-        if (!target) return new Response("Bad url", { status: 400 });
-        try {
-          const r = await fetch(target.href, { redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { Accept: "image/*" } });
-          const type = r.headers.get("content-type") ?? "";
-          const len = Number(r.headers.get("content-length") ?? 0);
-          if (!r.ok || !type.startsWith("image/") || len > 8_000_000) { await r.body?.cancel(); return new Response("Unavailable", { status: 502 }); }
-          return new Response(r.body, { headers: { "content-type": type, "cache-control": "private, max-age=3600", "x-robots-tag": "noindex, noimageindex" } });
-        } catch { return new Response("Unavailable", { status: 502 }); }
+        const userId = claims?.claims.sub;
+        if (!userId) return deny("Authentication required", 401);
+        const raw = new URL(request.url).searchParams.get("url");
+        if (!parseTrustedCloudfamUrl(raw)) return deny("Bad url", 400);
+        const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+        try { await enforceRateLimit("thumb-relay", `user:${userId}`, 240, 60); } catch { return deny("Too many requests", 429); }
+        const image = await fetchTrustedImage(raw);
+        if (!image) return deny("Unavailable", 502);
+        return new Response(image.body, { headers: { "content-type": image.type, "content-length": String(image.body.byteLength), "cache-control": "private, max-age=3600", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'", "x-robots-tag": "noindex, noimageindex" } });
       },
     },
   },

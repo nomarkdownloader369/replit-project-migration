@@ -1,3 +1,4 @@
+import { isTrustedCloudfamUrl, readLimited } from "./safe-fetch";
 function attributes(tag: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const match of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
@@ -29,9 +30,7 @@ export function extractCloudfamThumbnail(html: string): string | null {
 
 import { formatDuration, probeMp4 } from "./mp4-metadata";
 
-function isCloudfamUrl(u: URL) {
-  return u.protocol === "https:" && (u.hostname === "cloudfam.io" || u.hostname.endsWith(".cloudfam.io")) && !u.username && !u.password && !u.port;
-}
+const isCloudfamUrl = isTrustedCloudfamUrl;
 
 /** Lists provider files, preferring the original, without trusting labels as resolution. */
 export function extractCloudfamVideoSources(html: string): string[] {
@@ -89,13 +88,14 @@ export async function fetchCloudfamDetails(embedId: string): Promise<CloudfamDet
   for (const src of sources) {
     try {
       const info = await probeMp4(async (start, end) => {
+        if (!isTrustedCloudfamUrl(new URL(src))) continue;
         const r = await fetch(src, { headers: { Range: `bytes=${start}-${end}` }, redirect: "manual", signal: AbortSignal.timeout(15_000) });
         if (r.status !== 206 && r.status !== 200) return null;
         if (r.status === 200) { await r.body?.cancel(); return null; }
         const range = r.headers.get("content-range")?.match(/^bytes (\d+)-(\d+)\//);
         if (range && Number(range[1]) !== start) { await r.body?.cancel(); return null; }
-        const buffer = await r.arrayBuffer();
-        return buffer.byteLength === end - start + 1 ? buffer : null;
+        const bytes = await readLimited(r, end - start + 1);
+        return bytes.byteLength === end - start + 1 ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer : null;
       });
       duration ??= formatDuration(info?.durationSeconds);
       const measured = info?.width && info.height ? Math.min(info.width, info.height) : null;

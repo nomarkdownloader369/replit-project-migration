@@ -1,3 +1,4 @@
+import { safeRedirect } from "@/lib/safe-redirect";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Heart, Loader2 } from "lucide-react";
@@ -11,9 +12,6 @@ import { Button } from "@/components/ui/button";
 interface LoginSearch { redirect?: string | undefined; reason?: "favorites" | undefined }
 
 /** Only same-site paths are allowed as a return target. */
-export function safeRedirect(r: unknown): string {
-  return typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : "/";
-}
 
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>): LoginSearch => ({
