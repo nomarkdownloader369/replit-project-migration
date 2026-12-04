@@ -14,7 +14,8 @@ export const getSyncDashboard = createServerFn({ method: 'POST' }).middleware([r
   if ([state, runs, failures, folders, imported, pending].some(r => r.error)) throw new Error('Sync dashboard could not be loaded.');
   return { state: state.data, runs: runs.data ?? [], failures: failures.data ?? [], failureCount: failures.count ?? 0, folders: folders.data ?? [], imported: imported.count ?? 0, pending: pending.count ?? 0 };
 });
-export const syncNow = createServerFn({ method: 'POST' }).middleware([requireCloudfamAdmin]).handler(async () => {
+export const syncNow = createServerFn({ method: 'POST' }).middleware([requireCloudfamAdmin]).handler(async ({ context }) => {
+  const { enforceRateLimit } = await import('./rate-limit.server'); await enforceRateLimit('manual-sync', `user:${context.userId}`, 6, 600);
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { runCloudfamSync } = await import('./cloudfam-sync.server');
   return runCloudfamSync(supabaseAdmin, 'manual');

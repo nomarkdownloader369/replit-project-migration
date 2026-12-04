@@ -32,6 +32,7 @@ export const getAssistantConversation = createServerFn({ method: "POST" }).middl
   return { thread, messages: messages.map((m) => ({ ...m, parts: z.array(z.object({ type: z.literal("text"), text: z.string() })).parse(m.parts) })) };
 });
 export const saveAssistantMessage = createServerFn({ method: "POST" }).middleware([requireAssistantAdmin]).inputValidator((input: unknown) => assistantMessageInput.parse(input)).handler(async ({ data, context }) => {
+  const { enforceRateLimit } = await import("./rate-limit.server"); await enforceRateLimit("assistant-message", `user:${context.userId}`, 30, 600);
   const { data: thread, error: threadError } = await context.supabase.from("assistant_threads").select("id").eq("id", data.threadId).eq("user_id", context.userId).single();
   if (threadError || !thread) throw new Error("Conversation unavailable.");
   const { data: history, error: historyError } = await context.supabase.from("assistant_messages").select("role,parts").eq("thread_id", thread.id).order("created_at", { ascending: false }).limit(8);

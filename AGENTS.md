@@ -37,3 +37,8 @@ use the editor.
 - AI metadata jobs store drafts separately and apply selected fields only through an admin confirmation with optimistic matching; this preserves manual edits and individual approval.
 - `cloudfam_sync_state.scheduler_owner` selects exactly one dispatcher for scheduled sync and metadata processing; this prevents duplicate jobs during hosting migrations.
 - Private access relies on authenticated database policies and admin server middleware; route gates and noindex directives are only supplemental.
+- `has_role` answers only for the caller's own user id or service_role; prevents role enumeration while policies keep using `auth.uid()`.
+- Server-side media fetches go through `src/lib/safe-fetch.ts` (CloudFam HTTPS allowlist, no redirects, timeouts, streamed size caps, image type check); prevents SSRF and oversized responses.
+- Public and costly actions use `enforceRateLimit` (`rate-limit.server.ts`, DB-backed `consume_rate_limit`, hashed subjects, fails closed); the backend has no other rate-limit primitive.
+- All return-to destinations pass through `src/lib/safe-redirect.ts`; one validator blocks external, protocol-relative and backslash redirects.
+- Bearer tokens travel only in the Authorization header, never in URLs; keeps tokens out of logs and history.

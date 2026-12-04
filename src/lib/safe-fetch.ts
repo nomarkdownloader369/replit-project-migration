@@ -18,7 +18,7 @@ export function isAllowedImageType(header: string | null): string | null {
 export class ResponseTooLarge extends Error {}
 
 /** Reads a body while streaming, aborting as soon as it exceeds maxBytes. */
-export async function readLimited(response: Response, maxBytes: number): Promise<Uint8Array> {
+export async function readLimited(response: Response, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
   const declared = Number(response.headers.get("content-length") ?? "0");
   if (declared > maxBytes) { await response.body?.cancel().catch(() => {}); throw new ResponseTooLarge(); }
   const reader = response.body?.getReader();
@@ -41,7 +41,7 @@ export async function readLimited(response: Response, maxBytes: number): Promise
 export const MAX_IMAGE_BYTES = 5_000_000;
 
 /** Fetches one trusted image: no redirects followed, total timeout, streamed size cap, image type check. */
-export async function fetchTrustedImage(raw: string | null, fetcher: typeof fetch = fetch): Promise<{ type: string; body: Uint8Array } | null> {
+export async function fetchTrustedImage(raw: string | null, fetcher: typeof fetch = fetch): Promise<{ type: string; body: Uint8Array<ArrayBuffer> } | null> {
   const target = parseTrustedCloudfamUrl(raw);
   if (!target) return null;
   try {

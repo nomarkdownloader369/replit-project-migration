@@ -16,6 +16,7 @@ export const getMetadataDashboard = createServerFn({method:'POST'}).middleware([
   return {jobs:jobs.data??[],state:state.data,counts:{queued:queued.count??0,processing:processing.count??0,completed:completed.count??0,failed:failed.count??0}};
 });
 export const queueVideoMetadata = createServerFn({method:'POST'}).middleware([requireCloudfamAdmin]).inputValidator((input:unknown)=>queueMetadataInput.parse(input)).handler(async ({data,context})=>{
+  const { enforceRateLimit } = await import('./rate-limit.server'); await enforceRateLimit('metadata-queue', `user:${context.userId}`, 20, 600);
   const {supabaseAdmin:db} = await import('@/integrations/supabase/client.server');
   let queued = 0, skipped = 0;
   for (const id of [...new Set(data.ids)]) {
@@ -36,7 +37,8 @@ export const queueVideoMetadata = createServerFn({method:'POST'}).middleware([re
   const work=processMetadataBatch(db); if(!deferToRequest(work)) await work;
   return {queued,skipped};
 });
-export const continueMetadataJobs=createServerFn({method:'POST'}).middleware([requireCloudfamAdmin]).inputValidator((input:unknown)=>z.object({resume:z.boolean().default(false)}).parse(input)).handler(async({data})=>{
+export const continueMetadataJobs=createServerFn({method:'POST'}).middleware([requireCloudfamAdmin]).inputValidator((input:unknown)=>z.object({resume:z.boolean().default(false)}).parse(input)).handler(async({data,context})=>{
+  const { enforceRateLimit } = await import('./rate-limit.server'); await enforceRateLimit('metadata-continue', `user:${context.userId}`, 30, 600);
   const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
   if(data.resume){const saved=await db.from('video_metadata_state').update({paused:false,pause_reason:null}).eq('id',1);if(saved.error)throw new Error('Could not resume processing.');}
   const {processMetadataBatch}=await import('./metadata-jobs.server');const {deferToRequest}=await import('./background.server');const work=processMetadataBatch(db);if(!deferToRequest(work))return work;return {status:'accepted',completed:0};

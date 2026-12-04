@@ -36,6 +36,13 @@
       "when": 1796312024994,
       "tag": "0004_security_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796404167383,
+      "tag": "0005_has_role_strict_caller",
+      "breakpoints": true
     }
   ]
 }

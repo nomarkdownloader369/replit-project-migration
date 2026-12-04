@@ -8,7 +8,15 @@ const requireSupportAdmin = createMiddleware({ type: "function" }).middleware([r
   if (error || data !== true) throw new Error("Administrator access required.");
   return next();
 });
+// Public endpoints: limit both per hashed client address and per visitor key.
+async function limitPublic(bucket: string, token: string, perIp: number, perToken: number, windowSeconds: number) {
+  const { enforceRateLimit, clientSubject } = await import("./rate-limit.server");
+  const { hashVisitor } = await import("./support.server");
+  await enforceRateLimit(bucket, await clientSubject(), perIp, windowSeconds);
+  await enforceRateLimit(bucket, `v:${(await hashVisitor(token)).slice(0, 48)}`, perToken, windowSeconds);
+}
 export const submitVideoReport = createServerFn({ method: "POST" }).inputValidator((input: unknown) => reportSchema.parse(input)).handler(async ({ data }) => {
+  await limitPublic("support-report", data.token, 10, 5, 3600);
   const { hashVisitor, publicVideo } = await import("./support.server");
   const video = await publicVideo(data.videoId);
   if (!video) throw new Error("Video unavailable.");
@@ -20,6 +28,7 @@ export const submitVideoReport = createServerFn({ method: "POST" }).inputValidat
   return { id: row.id };
 });
 export const createContactConversation = createServerFn({ method: "POST" }).inputValidator((input: unknown) => conversationSchema.parse(input)).handler(async ({ data }) => {
+  await limitPublic("support-contact", data.token, 5, 3, 3600);
   const { hashVisitor, optionalOwner, publicVideo } = await import("./support.server");
   const hash = await hashVisitor(data.token);
   const userId = await optionalOwner();
@@ -31,6 +40,7 @@ export const createContactConversation = createServerFn({ method: "POST" }).inpu
   return { id };
 });
 export const getVisitorConversations = createServerFn({ method: "POST" }).inputValidator((input: unknown) => guestAccessSchema.parse(input)).handler(async ({ data }) => {
+  await limitPublic("support-read", data.token, 120, 60, 60);
   const { hashVisitor, optionalOwner, ownConversation } = await import("./support.server");
   const hash = await hashVisitor(data.token);
   const owner = await optionalOwner();
@@ -51,6 +61,7 @@ export const getVisitorConversations = createServerFn({ method: "POST" }).inputV
   return { threads: threads ?? [], messages: [] };
 });
 export const sendVisitorMessage = createServerFn({ method: "POST" }).inputValidator((input: unknown) => guestMessageSchema.parse(input)).handler(async ({ data }) => {
+  await limitPublic("support-message", data.token, 30, 20, 600);
   const { ownConversation } = await import("./support.server");
   const id = await ownConversation(data.id, data.token);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

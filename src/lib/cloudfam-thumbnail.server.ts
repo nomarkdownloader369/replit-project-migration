@@ -88,14 +88,14 @@ export async function fetchCloudfamDetails(embedId: string): Promise<CloudfamDet
   for (const src of sources) {
     try {
       const info = await probeMp4(async (start, end) => {
-        if (!isTrustedCloudfamUrl(new URL(src))) continue;
+        if (!isTrustedCloudfamUrl(new URL(src))) return null;
         const r = await fetch(src, { headers: { Range: `bytes=${start}-${end}` }, redirect: "manual", signal: AbortSignal.timeout(15_000) });
         if (r.status !== 206 && r.status !== 200) return null;
         if (r.status === 200) { await r.body?.cancel(); return null; }
         const range = r.headers.get("content-range")?.match(/^bytes (\d+)-(\d+)\//);
         if (range && Number(range[1]) !== start) { await r.body?.cancel(); return null; }
         const bytes = await readLimited(r, end - start + 1);
-        return bytes.byteLength === end - start + 1 ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer : null;
+        return bytes.byteLength === end - start + 1 ? bytes.buffer : null;
       });
       duration ??= formatDuration(info?.durationSeconds);
       const measured = info?.width && info.height ? Math.min(info.width, info.height) : null;
