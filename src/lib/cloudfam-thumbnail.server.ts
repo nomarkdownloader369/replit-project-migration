@@ -1,4 +1,4 @@
-import { isTrustedCloudfamUrl, readLimited } from "./safe-fetch";
+import { isTrustedCloudfamUrl, readLimited, fetchTrustedBytes } from "./safe-fetch";
 function attributes(tag: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const match of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
@@ -56,24 +56,8 @@ export function extractCloudfamVideoSource(html: string): string | null {
 async function fetchEmbedHtml(embedId: string): Promise<string | null> {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(embedId)) return null;
   try {
-    const response = await fetch(`https://cloudfam.io/embed/${embedId}`, {
-      redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { Accept: "text/html" },
-    });
-    if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
-    const reader = response.body?.getReader();
-    if (!reader) return null;
-    const decoder = new TextDecoder();
-    let html = "";
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        html += decoder.decode(value, { stream: true });
-        // Read until the player closes so every <source> (all qualities) is seen.
-        if (/<\/video>/i.test(html) || html.length > 3_000_000) break;
-      }
-      return html + decoder.decode();
-    } finally { await reader.cancel().catch(() => {}); }
+    const response = await fetchTrustedBytes(`https://cloudfam.io/player.php?v=${encodeURIComponent(embedId)}`, 3_000_000, ['text/html']);
+    return new TextDecoder().decode(response.bytes);
   } catch { return null; }
 }
 
@@ -85,15 +69,14 @@ export async function fetchCloudfamDetails(embedId: string): Promise<CloudfamDet
   const thumbnail = extractCloudfamThumbnail(html);
   const sources = extractCloudfamVideoSources(html);
   let duration: string | null = null, height: number | null = null;
-  for (const src of sources) {
+  for (const src of sources.slice(0, 3)) {
     try {
       const info = await probeMp4(async (start, end) => {
         if (!isTrustedCloudfamUrl(new URL(src))) return null;
         const r = await fetch(src, { headers: { Range: `bytes=${start}-${end}` }, redirect: "manual", signal: AbortSignal.timeout(15_000) });
-        if (r.status !== 206 && r.status !== 200) return null;
-        if (r.status === 200) { await r.body?.cancel(); return null; }
+        if (r.status !== 206 || !(r.headers.get('content-type') ?? '').split(';')[0]?.match(/^(video\/mp4|application\/octet-stream)$/)) { await r.body?.cancel(); return null; }
         const range = r.headers.get("content-range")?.match(/^bytes (\d+)-(\d+)\//);
-        if (range && Number(range[1]) !== start) { await r.body?.cancel(); return null; }
+        if (!range || Number(range[1]) !== start || Number(range[2]) !== end) { await r.body?.cancel(); return null; }
         const bytes = await readLimited(r, end - start + 1);
         return bytes.byteLength === end - start + 1 ? bytes.buffer : null;
       });

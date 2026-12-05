@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireCloudfamAdmin } from './cloudfam.functions';
-import { queueMetadataInput, draftSchema, metadataFields } from './metadata-contract';
+import { queueMetadataInput, draftSchema, metadataFields, editableMetadataSchema } from './metadata-contract';
 import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/types';
 export const getMetadataDashboard = createServerFn({method:'POST'}).middleware([requireCloudfamAdmin]).handler(async ({context}) => {
@@ -24,7 +24,7 @@ export const queueVideoMetadata = createServerFn({method:'POST'}).middleware([re
     if (error || !video || video.status!=='pending' || !video.provider_file_code) { skipped++; continue; }
     const {data:existing,error:readError}=await db.from('video_metadata_jobs').select('id,status').eq('video_id',id).maybeSingle();
     if(readError) throw new Error('Could not check existing jobs.');
-    const payload={video_id:id,requested_by:context.userId,fields:data.fields.filter(f=>data.tagsEnabled||f!=='tags'),tags_enabled:data.tagsEnabled,status:'queued',attempts:0,error:null,retry_at:null,updated_at:new Date().toISOString()};
+    const payload={video_id:id,requested_by:context.userId,queue_source:'administrator',fields:data.fields.filter(f=>data.tagsEnabled||f!=='tags'),tags_enabled:data.tagsEnabled,status:'queued',error:null,retry_at:null,started_at:null,completed_at:null,updated_at:new Date().toISOString()};
     if(existing){
       if(!data.regenerate||existing.status==='processing'||existing.status==='queued'){skipped++;continue;}
       const saved=await db.from('video_metadata_jobs').update(payload).eq('id',existing.id).eq('status',existing.status).select('id');
@@ -67,3 +67,21 @@ export const applyMetadataDraft=createServerFn({method:'POST'}).middleware([requ
   const saved=await query.select('id,status').single();if(saved.error||!saved.data)throw new Error('The record changed or the draft could not be saved. Review again.');
   return {saved:true,status:saved.data.status};
 });
+
+export const saveEditedMetadataDraft = createServerFn({ method: 'POST' }).middleware([requireCloudfamAdmin])
+  .inputValidator((input: unknown) => z.object({ videoId: z.string().min(1).max(200), edits: editableMetadataSchema }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { enforceRateLimit } = await import('./rate-limit.server');
+    await enforceRateLimit('metadata-draft-edit', `user:${context.userId}`, 30, 600);
+    const job = await context.supabase.from('video_metadata_jobs').select('*').eq('video_id', data.videoId).single();
+    const video = await context.supabase.from('videos').select('status').eq('id', data.videoId).single();
+    if (job.error || !job.data || job.data.status !== 'completed' || video.error || video.data?.status !== 'pending') throw new Error('A completed draft for a pending video is required.');
+    const original = draftSchema.parse(job.data.result);
+    if (original.safety === 'blocked') throw new Error('A blocked draft cannot be edited.');
+    // Measurements, evidence, model, safety state and analysis time cannot be changed by the client.
+    const result = draftSchema.parse({ ...original, ...data.edits, tags: job.data.tags_enabled ? data.edits.tags : [] });
+    const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+    const saved = await db.from('video_metadata_jobs').update({ result, updated_at: new Date().toISOString() }).eq('id', job.data.id).eq('status', 'completed').eq('updated_at', job.data.updated_at).select('id').single();
+    if (saved.error || !saved.data) throw new Error('Draft changed; reload before saving edits.');
+    return { saved: true };
+  });

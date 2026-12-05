@@ -13,6 +13,7 @@ export const draftSchema = generatedMetadataSchema.extend({
   analysisMethod: z.enum(['video','provider-thumbnail','provider-filename']), model: z.string(), generatedAt: z.string(),
 });
 export type MetadataDraft = z.infer<typeof draftSchema>;
+export const editableMetadataSchema = generatedMetadataSchema.omit({ safety: true, evidenceNote: true });
 export function finalizeDraft(generated: z.infer<typeof generatedMetadataSchema>, measured: { duration: string | null; quality: MetadataDraft['quality'] }, tagsEnabled: boolean, method: MetadataDraft['analysisMethod'], model: string): MetadataDraft {
   return { ...generated, additionalCategories: [...new Set(generated.additionalCategories)].filter(c => c !== generated.category), tags: tagsEnabled ? generated.tags : [], duration: measured.duration, quality: measured.quality, analysisMethod: method, model, generatedAt: new Date().toISOString() };
 }

@@ -1,7 +1,6 @@
-# Phase 3
-- [x] Connect assistant to an authorized read-only catalog snapshot.
-- [x] Add one-click and bulk metadata drafts with recoverable background processing.
-- [x] Enforce sign-in, database access rules and site-wide noindex.
-- [x] Add Cloudflare scheduler handover and migration documentation.
-- [ ] Media-based analysis, duration and quality for current file — CloudFam playback redirects do not expose inspectable media.
-- [ ] Cloudflare production runtime and scheduler — requires an actual Cloudflare deployment.
+# CloudFam → AI pipeline completion
+- [ ] Connect imported pending records atomically to existing metadata jobs; preserve drafts and deduplication.
+- [ ] Inspect actual authorized media with bounded trusted requests and honest evidence status.
+- [ ] Preserve safe retries, manual edits, individual approval, and security regressions.
+- [ ] Verify live CloudFam/AI workflow and document exact external media limitations.
+- [ ] Update portability inventory and final evidence report; do not deploy or change scheduler.

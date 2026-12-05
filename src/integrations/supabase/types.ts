@@ -555,6 +555,7 @@ export type Database = {
           error: string | null
           fields: string[]
           id: string
+          queue_source: string
           requested_by: string
           result: Json | null
           retry_at: string | null
@@ -572,6 +573,7 @@ export type Database = {
           error?: string | null
           fields?: string[]
           id?: string
+          queue_source?: string
           requested_by: string
           result?: Json | null
           retry_at?: string | null
@@ -588,6 +590,7 @@ export type Database = {
           error?: string | null
           fields?: string[]
           id?: string
+          queue_source?: string
           requested_by?: string
           result?: Json | null
           retry_at?: string | null
@@ -821,6 +824,10 @@ export type Database = {
       }
       metadata_release_lock: { Args: { p_token: string }; Returns: undefined }
       metadata_try_lock: { Args: Record<PropertyKey, never>; Returns: string }
+      queue_imported_metadata: {
+        Args: { p_video_id: string }
+        Returns: boolean
+      }
       support_admin_read: { Args: { p_id: string }; Returns: undefined }
       support_create_contact: {
         Args: {

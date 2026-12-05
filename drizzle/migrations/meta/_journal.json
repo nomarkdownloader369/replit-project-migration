@@ -43,6 +43,13 @@
       "when": 1796404167383,
       "tag": "0005_has_role_strict_caller",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796468051729,
+      "tag": "0006_automatic_import_metadata_preparation",
+      "breakpoints": true
     }
   ]
 }

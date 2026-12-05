@@ -35,7 +35,11 @@ export async function runCloudfamSync(db: SupabaseClient<Database>, trigger: 'ma
       try {
         const embed = `https://cloudfam.io/embed/${file.fileCode}`;
         const existing = checked(await db.from('videos').select('id').or(`id.eq.cf-${file.fileCode},embed_url.eq.${embed},provider_file_code.eq.${file.fileCode}`).limit(1));
-        if (existing?.length) { counts.already_imported++; }
+        if (existing?.length) {
+          counts.already_imported++;
+          const priorVideo = existing[0];
+          if (priorVideo) checked(await db.rpc('queue_imported_metadata', { p_video_id: priorVideo.id }));
+        }
         else {
           const info = z.object({ success: z.literal(true), data: z.object({ filecode: z.literal(file.fileCode), stream_url: z.string().url(), filename: z.string() }) }).parse(await cloudfamGet(`video/info?file_code=${encodeURIComponent(file.fileCode)}`));
           const stream = new URL(info.data.stream_url);
