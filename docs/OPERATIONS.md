@@ -19,7 +19,7 @@ See `.env.example` for names. Never place CLOUDFAM_API_KEY, GEMINI_API_KEY or SU
 `cloudfam-api.server.ts` uses only `https://cloudfam.io/api/v3/*` with `X-API-Key`, manual redirects, timeouts, 429 cooldowns and JSON validation. Synchronization is read-only, checkpointed, locked, deduplicated by `cf-{file_code}`, and creates Pending records.
 
 ## 7. Gemini metadata
-Workflow: import → Pending → Generate All Metadata → stored draft job → administrator selects fields → optimistic update → individual approval. Drafts are kept in `video_metadata_jobs.result`; applied records get `metadata_origin=gemini-draft`. Complete media up to 12 MB is sent inline with `analysisMethod=video`; otherwise a provider thumbnail or filename is used and labelled honestly. Duration/resolution come from MP4 metadata only. Unknown values stay null. Tags are off by default. Safety refusals block application and pause the queue.
+Workflow: import → Pending → Generate All Metadata → stored draft job → administrator selects fields → optimistic update → individual approval. Drafts are kept in `video_metadata_jobs.result`; applied records get `metadata_origin=gemini-draft`. New CloudFam imports are queued automatically by the `cloudfam_import_metadata_preparation` trigger (`queue_source=cloudfam-import`, one job per video). Evidence comes from `cloudfam-evidence.server.ts`: the documented `video/info` `stream_url` and `embed_url` (player) are fetched through the CloudFam allowlist without following redirects. Complete media up to 12 MB is sent to Gemini (`analysisMethod=video`); otherwise a player preview image (`provider-thumbnail`). If neither is available the job fails with `Media unavailable — no AI request sent`; filename-only drafts are no longer generated (older ones are labelled legacy). Verified 2026-12-05: CloudFam `stream_url` and download URL answer 302 redirects and the player returns an empty body, so media analysis, duration and quality are currently blocked by provider access. Duration/resolution come from MP4 metadata only. Unknown values stay null. Tags are off by default. Safety refusals block application and pause the queue.
 
 ## 8. AI tools and permissions
 All AI actions require `has_role(admin)`. Chat receives a bounded, timestamped read-only catalog snapshot and cannot mutate data. Mutations are separate audited controls; publication remains the individual review action.
@@ -41,3 +41,9 @@ GitHub contains source, migrations and docs only. It does not contain database r
 
 ## 14. Backup, restore, rollback
 Before migration, export database data and auth users from the database host, keep CloudFam and Gemini credentials in the new secret manager, and record scheduler state. Restore schema in migration order, then data, then auth/OAuth configuration. Never run two schedulers. Revert source with Git and Workers with `wrangler rollback`; database migrations are additive and need a separate reviewed rollback.
+
+## 15. Endpoints and modules
+Server routes: `/api/public/jobs/cloudfam-sync` (scheduler, cron-secret auth), `/api/public/thumb-pixels` (signed-in relay). Server functions: `cloudfam.functions.ts`, `cloudfam-sync.functions.ts`, `metadata.functions.ts` (queue, continue, save draft edits, apply draft), assistant and support functions; all admin ones use `requireCloudfamAdmin`. Storage buckets: none are used by the pipeline; media stays on CloudFam.
+
+## 16. Lovable-specific pieces to replace before external hosting
+Lovable Cloud database/auth (export data and users, or keep the same backend), the Lovable-managed scheduler job and `LOVABLE_CRON_SECRET`, preview auth storage helpers, and Lovable secrets (recreate names from `.env.example`). Cloudflare remains undeployed and untested.

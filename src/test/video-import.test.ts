@@ -16,7 +16,7 @@ describe("Cloudfam imports", () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(`<meta content="${thumbnail}" property="og:image">`, { headers: { "content-type": "text/html" } }));
     vi.stubGlobal("fetch", fetcher);
     expect(await fetchCloudfamThumbnail(id)).toBe(thumbnail);
-    expect(fetcher).toHaveBeenCalledWith(`https://cloudfam.io/embed/${id}`, expect.objectContaining({ redirect: "manual" }));
+    expect(fetcher).toHaveBeenCalledWith(`https://cloudfam.io/player.php?v=${id}`, expect.objectContaining({ redirect: "manual" }));
   });
   it("falls back to the player poster when social metadata is absent", () => {
     expect(extractCloudfamThumbnail(`<video poster='${thumbnail}'></video>`)).toBe(thumbnail);

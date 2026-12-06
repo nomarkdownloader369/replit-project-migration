@@ -42,3 +42,4 @@ use the editor.
 - Public and costly actions use `enforceRateLimit` (`rate-limit.server.ts`, DB-backed `consume_rate_limit`, hashed subjects, fails closed); the backend has no other rate-limit primitive.
 - All return-to destinations pass through `src/lib/safe-redirect.ts`; one validator blocks external, protocol-relative and backslash redirects.
 - Bearer tokens travel only in the Authorization header, never in URLs; keeps tokens out of logs and history.
+- Metadata jobs are created by a database trigger on CloudFam imports and require real media or a preview image; filename-only evidence never produces an AI draft, so content is never falsely described.
